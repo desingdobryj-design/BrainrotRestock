@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brainrot Restock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #d4a574;
+            --secondary: #b08c5d;
+            --accent: #8b4513;
+            --dark: #5d4037;
+            --light: #f5e6d3;
+            --success: #8fbc8f;
+            --warning: #daa520;
+            --danger: #cd5c5c;
+            --text: #5d4037;
+            --bg: #f5f5dc;
+            --card-bg: rgba(212, 165, 116, 0.2);
+            --card-border: rgba(139, 69, 19, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: var(--card-bg);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 18px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .balance {
+            color: var(--success);
+        }
+        
+        .pumpkin {
+            color: var(--warning);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 60px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            background: linear-gradient(135deg, #aaa, #ccc);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--dark), var(--accent));
+        }
+        
+        .section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--accent);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .base-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .slot {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .slot.occupied {
+            border: 2px solid var(--success);
+            background: rgba(143, 188, 143, 0.1);
+        }
+        
+        .slot.patched {
+            border: 2px solid var(--accent);
+            background: rgba(139, 69, 19, 0.1);
+        }
+        
+        .brainrot-name {
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .brainrot-income {
+            font-size: 14px;
+            color: var(--success);
+        }
+        
+        .patch-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-top: 5px;
+        }
+        
+        .slot-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .slot-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .slot-btn:hover {
+            background: var(--accent);
+        }
+        
+        .shop-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+        }
+        
+        .shop-item {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .shop-item:hover {
+            border: 1px solid var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shop-item.out-of-stock {
+            opacity: 0.6;
+            filter: grayscale(0.7);
+        }
+        
+        .shop-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .brainrot-price {
+            color: var(--success);
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .shop-item-info {
+            font-size: 16px;
+            color: var(--dark);
+        }
+        
+        .stock-count {
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+        
+        .restock-timer {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 18px;
+            color: var(--accent);
+            padding: 12px;
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 12px;
+            border: 1px solid var(--accent);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: var(--bg);
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            animation: modalAppear 0.3s;
+        }
+        
+        @keyframes modalAppear {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .inventory {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+        
+        .inventory-item {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid var(--card-border);
+            transition: all 0.3s;
+        }
+        
+        .inventory-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        
+        .battle-pass-world {
+            display: none;
+        }
+        
+        .battle-pass {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .battle-pass-level {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--warning);
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .battle-pass-level.completed {
+            background: rgba(143, 188, 143, 0.2);
+            border-color: var(--success);
+        }
+        
+        .battle-pass-level.unlocked {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: var(--primary);
+        }
+        
+        .battle-pass-level.locked {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: #ccc;
+            opacity: 0.6;
+        }
+        
+        .level-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .level-reward {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            color: var(--warning);
+            font-size: 16px;
+        }
+        
+        .level-claim-btn {
+            margin-top: 15px;
+            padding: 12px 20px;
+            font-size: 16px;
+        }
+        
+        .battle-pass-shop {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+        }
+        
+        .battle-pass-item {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--warning);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        
+        .battle-pass-price {
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 18px 22px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 200;
+            transform: translateX(150%);
+            transition: transform 0.4s;
+            font-weight: bold;
+            max-width: 350px;
+            font-size: 16px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        .brainrot-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .out-of-stock-label {
+            background: var(--danger);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .admin-panel {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .admin-input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .admin-select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 10px;
+            background: white;
+        }
+        
+        /* Адаптация для мобильных устройств */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .base-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .shop-items, .battle-pass-shop {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .btn {
+                padding: 18px 25px;
+                font-size: 16px;
+                min-height: 70px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .base-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .shop-items, .battle-pass-shop {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(139, 69, 19, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(139, 69, 19, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 69, 19, 0); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo floating">
+                <i class="fas fa-brain"></i> Brainrot Restock
+            </div>
+            <div class="stats">
+                <div class="stat balance">
+                    <i class="fas fa-coins"></i>
+                    <span id="balance">100</span>₽
+                </div>
+                <div class="stat">
+                    <i class="fas fa-chart-line"></i>
+                    Заработок: <span id="income">0</span>₽/сек
+                </div>
+                <div class="stat pumpkin">
+                    <i class="fas fa-pumpkin"></i>
+                    <span id="pumpkins">0</span> 🎃
+                </div>
+            </div>
+            <button id="battlePassBtn" class="btn pulse">
+                <i class="fas fa-ghost"></i> Halloween Battle Pass
+            </button>
+            <button id="adminBtn" class="btn btn-secondary">
+                <i class="fas fa-cog"></i> Админка
+            </button>
+        </header>
+        
+        <div class="main-world">
+            <div class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-home"></i> База
+                </h2>
+                <div class="base-grid" id="baseGrid">
+                    <!-- Слоты будут заполняться динамически -->
+                </div>
+                <div class="restock-timer">
+                    <i class="fas fa-clock"></i> До рестока: <span id="restockTimer">70</span> сек
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-shopping-cart"></i> Магазин Брейнротов
+                </h2>
+                <div class="shop-items" id="shopItems">
+                    <!-- Брейнроты будут добавляться динамически -->
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-gem"></i> Магазин Предметов
+                </h2>
+                <div class="shop-items">
+                    <div class="shop-item">
+                        <div class="shop-item-header">
+                            <div>Алмазная нашивка</div>
+                            <div class="brainrot-price">500₽</div>
+                        </div>
+                        <div class="shop-item-info">Увеличивает доход брейнрота на ×1.2</div>
+                        <button class="btn" id="buyDiamondPatch">
+                            <i class="fas fa-shopping-bag"></i> Купить
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-backpack"></i> Инвентарь
+                </h2>
+                <div class="inventory" id="inventory">
+                    <!-- Нашивки будут добавляться динамически -->
+                </div>
+            </div>
+            
+            <div class="admin-panel" id="adminPanel">
+                <h3 class="section-title">
+                    <i class="fas fa-user-shield"></i> Админ Панель
+                </h3>
+                <input type="password" class="admin-input" id="adminPassword" placeholder="Введите пароль">
+                <div class="modal-buttons">
+                    <button class="btn" id="adminLogin">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                </div>
+                <div id="adminControls" style="display: none; margin-top: 15px;">
+                    <input type="number" class="admin-input" id="moneyAmount" placeholder="Сумма денег">
+                    <button class="btn" id="addMoney">
+                        <i class="fas fa-money-bill-wave"></i> Выдать деньги
+                    </button>
+                    
+                    <select class="admin-select" id="brainrotSelect">
+                        <option value="">Выберите брейнрота</option>
+                        <!-- Опции будут заполнены динамически -->
+                    </select>
+                    <button class="btn" id="addBrainrot">
+                        <i class="fas fa-plus"></i> Выдать брейнрота
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="battle-pass-world">
+            <div class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-pumpkin"></i> Halloween Battle Pass
+                </h2>
+                <div class="battle-pass" id="battlePass">
+                    <!-- Уровни Battle Pass будут заполняться динамически -->
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-cauldron"></i> Магазин Battle Pass
+                </h2>
+                <div class="battle-pass-shop">
+                    <div class="battle-pass-item">
+                        <div class="shop-item-header">
+                            <div>Пугающая нашивка</div>
+                            <div class="battle-pass-price">20 🎃</div>
+                        </div>
+                        <div class="shop-item-info">Увеличивает доход брейнрота на ×1.5</div>
+                        <button class="btn" id="buyScaryPatch">
+                            <i class="fas fa-shopping-bag"></i> Купить
+                        </button>
+                    </div>
+                    <div class="battle-pass-item">
+                        <div class="shop-item-header">
+                            <div>Сокращение рестока</div>
+                            <div class="battle-pass-price">30 🎃</div>
+                        </div>
+                        <div class="shop-item-info">Сокращает время рестока на 5 секунд</div>
+                        <button class="btn" id="buyRestockReduction">
+                            <i class="fas fa-shopping-bag"></i> Купить
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <button id="backBtn" class="btn">
+                    <i class="fas fa-arrow-left"></i> Вернуться в игру
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно для продажи брейнрота -->
+    <div class="modal" id="sellModal">
+        <div class="modal-content">
+            <h3 class="modal-title">Продажа брейнрота</h3>
+            <p id="sellText">Вы точно хотите продать брейнрота?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelSell">Отмена</button>
+                <button class="btn" id="confirmSell">Продать</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно для нашивок -->
+    <div class="modal" id="patchModal">
+        <div class="modal-content">
+            <h3 class="modal-title">Выберите нашивку</h3>
+            <div id="patchOptions">
+                <!-- Нашивки будут добавляться динамически -->
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelPatch">Отмена</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Уведомление -->
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // Игровые данные
+        const gameState = {
+            balance: 100,
+            income: 0,
+            pumpkins: 0,
+            baseSlots: Array(8).fill(null),
+            inventory: {
+                diamondPatches: 0,
+                scaryPatches: 0
+            },
+            restockTime: 70,
+            restockTimer: 70,
+            restockReduction: 0,
+            selectedSlot: null,
+            battlePassLevels: [
+                { 
+                    id: 1, 
+                    name: "Купите 1 алмазную нашивку", 
+                    completed: false, 
+                    claimed: false, 
+                    reward: 10,
+                    unlocked: true
+                },
+                { 
+                    id: 2, 
+                    name: "Купите 3 Bombandiro Crocodilo", 
+                    completed: false, 
+                    claimed: false, 
+                    reward: 15,
+                    unlocked: false
+                },
+                { 
+                    id: 3, 
+                    name: "Купите Bombini Gusini", 
+                    completed: false, 
+                    claimed: false, 
+                    reward: 20,
+                    unlocked: false
+                },
+                { 
+                    id: 4, 
+                    name: "Заполните полностью свою базу одинаковым брейнротом", 
+                    completed: false, 
+                    claimed: false, 
+                    reward: 25,
+                    unlocked: false
+                },
+                { 
+                    id: 5, 
+                    name: "Достигните дохода 100₽/сек", 
+                    completed: false, 
+                    claimed: false, 
+                    reward: 30,
+                    unlocked: false
+                },
+                { 
+                    id: 6, 
+                    name: "ФИНАЛЬНЫЙ УРОВЕНЬ", 
+                    completed: false, 
+                    claimed: false, 
+                    reward: 2000,
+                    unlocked: false,
+                    isFinal: true
+                }
+            ],
+            purchasedBrainrots: {
+                "Bombandiro Crocodilo": 0,
+                "Bombini Gusini": 0
+            },
+            availableBrainrots: {},
+            collectedBrainrots: new Set()
+        };
+
+        // Данные о брейнротах
+        const brainrots = [
+            { id: 1, name: "Br Br Patapim", price: 50, income: 1, chance: 100, icon: "🧠" },
+            { id: 2, name: "Bandito Bibrito", price: 250, income: 3, chance: 85, icon: "😎" },
+            { id: 3, name: "Bombandiro Crocodilo", price: 600, income: 7, chance: 70, icon: "🐊" },
+            { id: 4, name: "Dicus Bicus", price: 1400, income: 15, chance: 55, icon: "👻" },
+            { id: 5, name: "Bombini Gusini", price: 2200, income: 25, chance: 35, icon: "🐘" },
+            { id: 6, name: "Tung Tung Sahur", price: 3800, income: 40, chance: 20, icon: "🦎" },
+            { id: 7, name: "Tralalelo Tralala", price: 6000, income: 60, chance: 10, icon: "🎵" },
+            { id: 8, name: "Ballerina Capuchina", price: 9500, income: 90, chance: 5, icon: "💃" },
+            { id: 9, name: "Los Tungtungtunos", price: 15000, income: 140, chance: 2, icon: "🔥" }
+        ];
+
+        // DOM элементы
+        const balanceEl = document.getElementById('balance');
+        const incomeEl = document.getElementById('income');
+        const pumpkinsEl = document.getElementById('pumpkins');
+        const baseGridEl = document.getElementById('baseGrid');
+        const shopItemsEl = document.getElementById('shopItems');
+        const inventoryEl = document.getElementById('inventory');
+        const restockTimerEl = document.getElementById('restockTimer');
+        const battlePassBtn = document.getElementById('battlePassBtn');
+        const adminBtn = document.getElementById('adminBtn');
+        const backBtn = document.getElementById('backBtn');
+        const mainWorld = document.querySelector('.main-world');
+        const battlePassWorld = document.querySelector('.battle-pass-world');
+        const sellModal = document.getElementById('sellModal');
+        const sellText = document.getElementById('sellText');
+        const cancelSell = document.getElementById('cancelSell');
+        const confirmSell = document.getElementById('confirmSell');
+        const patchModal = document.getElementById('patchModal');
+        const patchOptions = document.getElementById('patchOptions');
+        const cancelPatch = document.getElementById('cancelPatch');
+        const notification = document.getElementById('notification');
+        const buyDiamondPatchBtn = document.getElementById('buyDiamondPatch');
+        const buyScaryPatchBtn = document.getElementById('buyScaryPatch');
+        const buyRestockReductionBtn = document.getElementById('buyRestockReduction');
+        const battlePassEl = document.getElementById('battlePass');
+        const adminPanel = document.getElementById('adminPanel');
+        const adminPassword = document.getElementById('adminPassword');
+        const adminLogin = document.getElementById('adminLogin');
+        const adminControls = document.getElementById('adminControls');
+        const moneyAmount = document.getElementById('moneyAmount');
+        const addMoney = document.getElementById('addMoney');
+        const brainrotSelect = document.getElementById('brainrotSelect');
+        const addBrainrot = document.getElementById('addBrainrot');
+
+        // Загрузка состояния из Local Storage
+        function loadGameState() {
+            const savedState = localStorage.getItem('brainrotGameState');
+            if (savedState) {
+                const parsedState = JSON.parse(savedState);
+                Object.assign(gameState, parsedState);
+                
+                // Восстанавливаем Set из массива
+                if (parsedState.collectedBrainrots) {
+                    gameState.collectedBrainrots = new Set(parsedState.collectedBrainrots);
+                }
+            }
+        }
+
+        // Сохранение состояния в Local Storage
+        function saveGameState() {
+            // Преобразуем Set в массив для сохранения
+            const stateToSave = {
+                ...gameState,
+                collectedBrainrots: Array.from(gameState.collectedBrainrots)
+            };
+            localStorage.setItem('brainrotGameState', JSON.stringify(stateToSave));
+        }
+
+        // Инициализация игры
+        function initGame() {
+            loadGameState();
+            
+            // Первоначальный ресток
+            restockShop();
+            
+            renderBaseSlots();
+            renderShopItems();
+            renderInventory();
+            renderBattlePass();
+            renderBrainrotSelect();
+            
+            // Запуск таймеров
+            setInterval(updateIncome, 1000);
+            setInterval(updateRestockTimer, 1000);
+            setInterval(saveGameState, 5000); // Автосохранение каждые 5 секунд
+            
+            // Обработчики событий
+            battlePassBtn.addEventListener('click', toggleBattlePassWorld);
+            adminBtn.addEventListener('click', toggleAdminPanel);
+            backBtn.addEventListener('click', toggleBattlePassWorld);
+            cancelSell.addEventListener('click', () => sellModal.style.display = 'none');
+            cancelPatch.addEventListener('click', () => patchModal.style.display = 'none');
+            buyDiamondPatchBtn.addEventListener('click', buyDiamondPatch);
+            buyScaryPatchBtn.addEventListener('click', buyScaryPatch);
+            buyRestockReductionBtn.addEventListener('click', buyRestockReduction);
+            adminLogin.addEventListener('click', checkAdminPassword);
+            addMoney.addEventListener('click', addAdminMoney);
+            addBrainrot.addEventListener('click', addAdminBrainrot);
+            
+            updateUI();
+        }
+
+        // Ресток магазина
+        function restockShop() {
+            gameState.availableBrainrots = {};
+            
+            brainrots.forEach(brainrot => {
+                const chance = Math.random() * 100;
+                if (chance <= brainrot.chance) {
+                    // От 2 до 5 штук в стоке
+                    const stockCount = Math.floor(Math.random() * 4) + 2;
+                    gameState.availableBrainrots[brainrot.id] = stockCount;
+                }
+            });
+            
+            // Гарантируем, что хотя бы один брейнрот будет в стоке
+            if (Object.keys(gameState.availableBrainrots).length === 0) {
+                gameState.availableBrainrots[1] = 3; // Br Br Patapim всегда доступен
+            }
+            
+            renderShopItems();
+            showNotification('Магазин обновился! Проверьте новые брейнроты!');
+        }
+
+        // Рендер слотов базы
+        function renderBaseSlots() {
+            baseGridEl.innerHTML = '';
+            gameState.baseSlots.forEach((slot, index) => {
+                const slotEl = document.createElement('div');
+                slotEl.className = 'slot';
+                
+                if (slot) {
+                    slotEl.classList.add('occupied');
+                    if (slot.patch) slotEl.classList.add('patched');
+                    
+                    slotEl.innerHTML = `
+                        <div class="brainrot-icon">${slot.icon}</div>
+                        <div class="brainrot-name">${slot.name}</div>
+                        <div class="brainrot-income">${calculateSlotIncome(slot)}₽/сек</div>
+                        ${slot.patch ? `<div class="patch-badge">${slot.patch.type === 'diamond' ? 'Алмаз' : 'Пугающая'}</div>` : ''}
+                        <div class="slot-actions">
+                            <button class="slot-btn" onclick="openSellModal(${index})">Продать</button>
+                            <button class="slot-btn" onclick="openPatchModal(${index})">Нашивки</button>
+                        </div>
+                    `;
+                } else {
+                    slotEl.innerHTML = `
+                        <i class="fas fa-plus" style="font-size: 28px; margin-bottom: 10px; opacity: 0.5;"></i>
+                        <div>Слот ${index + 1}</div>
+                    `;
+                }
+                
+                baseGridEl.appendChild(slotEl);
+            });
+        }
+
+        // Рендер магазина брейнротов
+        function renderShopItems() {
+            shopItemsEl.innerHTML = '';
+            brainrots.forEach(brainrot => {
+                const stockCount = gameState.availableBrainrots[brainrot.id] || 0;
+                const isAvailable = stockCount > 0;
+                
+                const itemEl = document.createElement('div');
+                itemEl.className = `shop-item ${isAvailable ? '' : 'out-of-stock'}`;
+                
+                itemEl.innerHTML = `
+                    <div class="shop-item-header">
+                        <div>${brainrot.icon} ${brainrot.name}</div>
+                        <div class="brainrot-price">${brainrot.price}₽</div>
+                    </div>
+                    <div class="shop-item-info">
+                        Доход: ${brainrot.income}₽/сек<br>
+                        Шанс: ${brainrot.chance}%
+                    </div>
+                    ${isAvailable ? 
+                        `<div class="stock-count">В наличии: ${stockCount} шт.</div>
+                        <button class="btn" onclick="buyBrainrot(${brainrot.id})">
+                            <i class="fas fa-cart-plus"></i> Купить
+                        </button>` : 
+                        `<div class="out-of-stock-label">НЕ В СТОКЕ</div>`
+                    }
+                `;
+                
+                shopItemsEl.appendChild(itemEl);
+            });
+        }
+
+        // Рендер инвентаря
+        function renderInventory() {
+            inventoryEl.innerHTML = '';
+            
+            if (gameState.inventory.diamondPatches > 0) {
+                const patchEl = document.createElement('div');
+                patchEl.className = 'inventory-item';
+                patchEl.innerHTML = `
+                    <i class="fas fa-gem" style="color: #4e8cff; font-size: 28px; margin-bottom: 10px;"></i>
+                    <div>Алмазная нашивка</div>
+                    <div>Количество: ${gameState.inventory.diamondPatches}</div>
+                `;
+                inventoryEl.appendChild(patchEl);
+            }
+            
+            if (gameState.inventory.scaryPatches > 0) {
+                const patchEl = document.createElement('div');
+                patchEl.className = 'inventory-item';
+                patchEl.innerHTML = `
+                    <i class="fas fa-ghost" style="color: #ff9a3c; font-size: 28px; margin-bottom: 10px;"></i>
+                    <div>Пугающая нашивка</div>
+                    <div>Количество: ${gameState.inventory.scaryPatches}</div>
+                `;
+                inventoryEl.appendChild(patchEl);
+            }
+            
+            if (inventoryEl.children.length === 0) {
+                inventoryEl.innerHTML = '<div style="text-align: center; padding: 20px; opacity: 0.7;">Инвентарь пуст</div>';
+            }
+        }
+
+        // Рендер Battle Pass
+        function renderBattlePass() {
+            battlePassEl.innerHTML = '';
+            gameState.battlePassLevels.forEach(level => {
+                const levelEl = document.createElement('div');
+                levelEl.className = `battle-pass-level ${level.completed ? 'completed' : ''} ${level.unlocked ? 'unlocked' : 'locked'}`;
+                
+                const claimButton = level.unlocked && level.completed && !level.claimed ? 
+                    `<button class="btn level-claim-btn" onclick="claimLevel(${level.id})">
+                        <i class="fas fa-gift"></i> Забрать награду
+                    </button>` : '';
+                
+                const progressBar = level.unlocked && !level.completed ? 
+                    `<div class="progress-bar">
+                        <div class="progress" style="width: ${level.progress || 0}%"></div>
+                    </div>` : '';
+                
+                levelEl.innerHTML = `
+                    <div class="level-title">Уровень ${level.id}${level.isFinal ? ' (ФИНАЛ)' : ''}</div>
+                    <div>${level.name}</div>
+                    ${progressBar}
+                    <div class="level-reward">Награда: ${level.reward} ${level.isFinal ? '₽' : '🎃'}</div>
+                    ${claimButton}
+                `;
+                
+                battlePassEl.appendChild(levelEl);
+            });
+        }
+
+        // Рендер выбора брейнротов в админке
+        function renderBrainrotSelect() {
+            brainrotSelect.innerHTML = '<option value="">Выберите брейнрота</option>';
+            brainrots.forEach(brainrot => {
+                const option = document.createElement('option');
+                option.value = brainrot.id;
+                option.textContent = `${brainrot.name} (${brainrot.price}₽)`;
+                brainrotSelect.appendChild(option);
+            });
+        }
+
+        // Обновление UI
+        function updateUI() {
+            balanceEl.textContent = gameState.balance;
+            incomeEl.textContent = gameState.income;
+            pumpkinsEl.textContent = gameState.pumpkins;
+            restockTimerEl.textContent = gameState.restockTimer;
+        }
+
+        // Покупка брейнрота
+        function buyBrainrot(id) {
+            const brainrot = brainrots.find(b => b.id === id);
+            if (!brainrot) return;
+            
+            // Проверяем, есть ли в стоке
+            const stockCount = gameState.availableBrainrots[id] || 0;
+            if (stockCount <= 0) {
+                showNotification('Этот брейнрот не в стоке!', true);
+                return;
+            }
+            
+            // Проверяем, есть ли свободные слоты
+            const freeSlotIndex = gameState.baseSlots.findIndex(slot => slot === null);
+            if (freeSlotIndex === -1) {
+                showNotification('База заполнена! Нельзя купить брейнрота.', true);
+                return;
+            }
+            
+            // Проверяем баланс
+            if (gameState.balance < brainrot.price) {
+                showNotification('Недостаточно средств!', true);
+                return;
+            }
+            
+            // Покупка
+            gameState.balance -= brainrot.price;
+            gameState.baseSlots[freeSlotIndex] = {
+                ...brainrot,
+                patch: null
+            };
+            
+            // Уменьшаем количество в стоке
+            gameState.availableBrainrots[id] = stockCount - 1;
+            
+            // Добавляем в коллекцию
+            gameState.collectedBrainrots.add(id);
+            
+            // Обновляем статистику для квестов
+            if (brainrot.name === "Bombandiro Crocodilo") {
+                gameState.purchasedBrainrots["Bombandiro Crocodilo"]++;
+            } else if (brainrot.name === "Bombini Gusini") {
+                gameState.purchasedBrainrots["Bombini Gusini"]++;
+            }
+            
+            // Проверяем квесты
+            checkBattlePassLevels();
+            
+            // Пересчитываем доход
+            calculateIncome();
+            
+            // Обновляем UI
+            renderBaseSlots();
+            renderShopItems();
+            updateUI();
+            
+            showNotification(`Вы купили ${brainrot.name}!`);
+        }
+
+        // Открытие модального окна продажи
+        function openSellModal(slotIndex) {
+            const brainrot = gameState.baseSlots[slotIndex];
+            if (!brainrot) return;
+            
+            const sellPrice = Math.floor(brainrot.price * 0.5);
+            sellText.textContent = `Вы точно хотите продать ${brainrot.name} за ${sellPrice}₽?`;
+            gameState.selectedSlot = slotIndex;
+            sellModal.style.display = 'flex';
+        }
+
+        // Подтверждение продажи
+        confirmSell.addEventListener('click', () => {
+            if (gameState.selectedSlot === null) return;
+            
+            const brainrot = gameState.baseSlots[gameState.selectedSlot];
+            const sellPrice = Math.floor(brainrot.price * 0.5);
+            
+            gameState.balance += sellPrice;
+            gameState.baseSlots[gameState.selectedSlot] = null;
+            
+            // Пересчитываем доход
+            calculateIncome();
+            
+            // Обновляем UI
+            renderBaseSlots();
+            updateUI();
+            
+            sellModal.style.display = 'none';
+            gameState.selectedSlot = null;
+            
+            showNotification(`Вы продали ${brainrot.name} за ${sellPrice}₽`);
+        });
+
+        // Открытие модального окна для нашивок
+        function openPatchModal(slotIndex) {
+            const brainrot = gameState.baseSlots[slotIndex];
+            if (!brainrot) return;
+            
+            gameState.selectedSlot = slotIndex;
+            patchOptions.innerHTML = '';
+            
+            if (gameState.inventory.diamondPatches > 0 && !brainrot.patch) {
+                const diamondOption = document.createElement('button');
+                diamondOption.className = 'btn';
+                diamondOption.innerHTML = '<i class="fas fa-gem"></i> Алмазная нашивка (×1.2)';
+                diamondOption.onclick = () => applyPatch('diamond');
+                patchOptions.appendChild(diamondOption);
+            }
+            
+            if (gameState.inventory.scaryPatches > 0 && !brainrot.patch) {
+                const scaryOption = document.createElement('button');
+                scaryOption.className = 'btn';
+                scaryOption.innerHTML = '<i class="fas fa-ghost"></i> Пугающая нашивка (×1.5)';
+                scaryOption.onclick = () => applyPatch('scary');
+                patchOptions.appendChild(scaryOption);
+            }
+            
+            if (brainrot.patch) {
+                const removeOption = document.createElement('button');
+                removeOption.className = 'btn';
+                removeOption.innerHTML = '<i class="fas fa-times"></i> Снять нашивку';
+                removeOption.onclick = () => removePatch();
+                patchOptions.appendChild(removeOption);
+            }
+            
+            if (patchOptions.children.length === 0) {
+                patchOptions.innerHTML = '<p style="text-align: center; opacity: 0.7;">Нет доступных нашивок</p>';
+            }
+            
+            patchModal.style.display = 'flex';
+        }
+
+        // Применение нашивки
+        function applyPatch(type) {
+            const slotIndex = gameState.selectedSlot;
+            const brainrot = gameState.baseSlots[slotIndex];
+            
+            if (!brainrot || brainrot.patch) return;
+            
+            if (type === 'diamond' && gameState.inventory.diamondPatches > 0) {
+                brainrot.patch = { type: 'diamond', multiplier: 1.2 };
+                gameState.inventory.diamondPatches--;
+            } else if (type === 'scary' && gameState.inventory.scaryPatches > 0) {
+                brainrot.patch = { type: 'scary', multiplier: 1.5 };
+                gameState.inventory.scaryPatches--;
+            }
+            
+            // Пересчитываем доход
+            calculateIncome();
+            
+            // Обновляем UI
+            renderBaseSlots();
+            renderInventory();
+            updateUI();
+            
+            patchModal.style.display = 'none';
+            gameState.selectedSlot = null;
+            
+            showNotification(`Вы применили ${type === 'diamond' ? 'алмазную' : 'пугающую'} нашивку!`);
+        }
+
+        // Снятие нашивки
+        function removePatch() {
+            const slotIndex = gameState.selectedSlot;
+            const brainrot = gameState.baseSlots[slotIndex];
+            
+            if (!brainrot || !brainrot.patch) return;
+            
+            if (brainrot.patch.type === 'diamond') {
+                gameState.inventory.diamondPatches++;
+            } else if (brainrot.patch.type === 'scary') {
+                gameState.inventory.scaryPatches++;
+            }
+            
+            brainrot.patch = null;
+            
+            // Пересчитываем доход
+            calculateIncome();
+            
+            // Обновляем UI
+            renderBaseSlots();
+            renderInventory();
+            updateUI();
+            
+            patchModal.style.display = 'none';
+            gameState.selectedSlot = null;
+            
+            showNotification('Вы сняли нашивку!');
+        }
+
+        // Покупка алмазной нашивки
+        function buyDiamondPatch() {
+            if (gameState.balance < 500) {
+                showNotification('Недостаточно средств!', true);
+                return;
+            }
+            
+            gameState.balance -= 500;
+            gameState.inventory.diamondPatches++;
+            
+            // Проверяем квест
+            checkBattlePassLevels();
+            
+            // Обновляем UI
+            renderInventory();
+            renderBattlePass();
+            updateUI();
+            
+            showNotification('Вы купили алмазную нашивку!');
+        }
+
+        // Покупка пугающей нашивки
+        function buyScaryPatch() {
+            if (gameState.pumpkins < 20) {
+                showNotification('Недостаточно 🎃!', true);
+                return;
+            }
+            
+            gameState.pumpkins -= 20;
+            gameState.inventory.scaryPatches++;
+            
+            // Обновляем UI
+            renderInventory();
+            updateUI();
+            
+            showNotification('Вы купили пугающую нашивку!');
+        }
+
+        // Покупка сокращения времени рестока
+        function buyRestockReduction() {
+            if (gameState.pumpkins < 10) {
+                showNotification('Недостаточно 🎃!', true);
+                return;
+            }
+            
+            gameState.pumpkins -= 30;
+            gameState.restockReduction = 5;
+            gameState.restockTime = 65;
+            
+            // Обновляем UI
+            updateUI();
+            
+            showNotification('Время рестока сокращено на 5 секунд!');
+        }
+
+        // Забрать награду за уровень
+        function claimLevel(levelId) {
+            const level = gameState.battlePassLevels.find(l => l.id === levelId);
+            if (!level || !level.completed || level.claimed) return;
+            
+            level.claimed = true;
+            
+            if (level.isFinal) {
+                gameState.balance += level.reward;
+                showNotification(`Поздравляем! Вы прошли все уровни Battle Pass и получили ${level.reward}₽!`);
+            } else {
+                gameState.pumpkins += level.reward;
+                showNotification(`Вы получили ${level.reward} 🎃 за уровень ${level.id}!`);
+                
+                // Разблокируем следующий уровень
+                const nextLevel = gameState.battlePassLevels.find(l => l.id === levelId + 1);
+                if (nextLevel) {
+                    nextLevel.unlocked = true;
+                }
+            }
+            
+            // Обновляем UI
+            renderBattlePass();
+            updateUI();
+        }
+
+        // Переключение между основным миром и Battle Pass миром
+        function toggleBattlePassWorld() {
+            if (mainWorld.style.display === 'none') {
+                mainWorld.style.display = 'block';
+                battlePassWorld.style.display = 'none';
+            } else {
+                mainWorld.style.display = 'none';
+                battlePassWorld.style.display = 'block';
+            }
+        }
+
+        // Переключение админ панели
+        function toggleAdminPanel() {
+            adminPanel.style.display = adminPanel.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Проверка пароля админки
+        function checkAdminPassword() {
+            if (adminPassword.value === 'brainrot777') {
+                adminControls.style.display = 'block';
+                showNotification('Админ доступ разрешен!');
+            } else {
+                showNotification('Неверный пароль!', true);
+            }
+        }
+
+        // Выдача денег через админку
+        function addAdminMoney() {
+            const amount = parseInt(moneyAmount.value);
+            if (amount > 0) {
+                gameState.balance += amount;
+                updateUI();
+                showNotification(`Добавлено ${amount}₽ на баланс!`);
+                moneyAmount.value = '';
+            } else {
+                showNotification('Введите корректную сумму!', true);
+            }
+        }
+
+        // Выдача брейнрота через админку
+        function addAdminBrainrot() {
+            const brainrotId = parseInt(brainrotSelect.value);
+            if (!brainrotId) {
+                showNotification('Выберите брейнрота!', true);
+                return;
+            }
+            
+            const brainrot = brainrots.find(b => b.id === brainrotId);
+            if (!brainrot) return;
+            
+            // Проверяем, есть ли свободные слоты
+            const freeSlotIndex = gameState.baseSlots.findIndex(slot => slot === null);
+            if (freeSlotIndex === -1) {
+                showNotification('База заполнена! Нельзя добавить брейнрота.', true);
+                return;
+            }
+            
+            // Добавляем брейнрота
+            gameState.baseSlots[freeSlotIndex] = {
+                ...brainrot,
+                patch: null
+            };
+            
+            // Добавляем в коллекцию
+            gameState.collectedBrainrots.add(brainrotId);
+            
+            // Обновляем статистику для квестов
+            if (brainrot.name === "Bombandiro Crocodilo") {
+                gameState.purchasedBrainrots["Bombandiro Crocodilo"]++;
+            } else if (brainrot.name === "Bombini Gusini") {
+                gameState.purchasedBrainrots["Bombini Gusini"]++;
+            }
+            
+            // Проверяем квесты
+            checkBattlePassLevels();
+            
+            // Пересчитываем доход
+            calculateIncome();
+            
+            // Обновляем UI
+            renderBaseSlots();
+            updateUI();
+            
+            showNotification(`Вы добавили ${brainrot.name}!`);
+        }
+
+        // Расчет дохода для слота
+        function calculateSlotIncome(slot) {
+            if (!slot) return 0;
+            return slot.patch ? Math.floor(slot.income * slot.patch.multiplier) : slot.income;
+        }
+
+        // Расчет общего дохода
+        function calculateIncome() {
+            let totalIncome = 0;
+            gameState.baseSlots.forEach(slot => {
+                if (slot) {
+                    totalIncome += calculateSlotIncome(slot);
+                }
+            });
+            gameState.income = totalIncome;
+        }
+
+        // Обновление дохода
+        function updateIncome() {
+            gameState.balance += gameState.income;
+            updateUI();
+        }
+
+        // Обновление таймера рестока
+        function updateRestockTimer() {
+            gameState.restockTimer--;
+            
+            if (gameState.restockTimer <= 0) {
+                gameState.restockTimer = gameState.restockTime;
+                restockShop();
+            }
+            
+            updateUI();
+        }
+
+        // Проверка выполнения уровней Battle Pass
+        function checkBattlePassLevels() {
+            // Уровень 1: Купите 1 алмазную нашивку
+            if (!gameState.battlePassLevels[0].completed && 
+                gameState.inventory.diamondPatches >= 1) {
+                gameState.battlePassLevels[0].completed = true;
+            }
+            
+            // Уровень 2: Купите 3 Bombandiro Crocodilo
+            if (!gameState.battlePassLevels[1].completed && 
+                gameState.purchasedBrainrots["Bombandiro Crocodilo"] >= 3) {
+                gameState.battlePassLevels[1].completed = true;
+            }
+            
+            // Уровень 3: Купите Bombini Gusini
+            if (!gameState.battlePassLevels[2].completed && 
+                gameState.purchasedBrainrots["Bombini Gusini"] >= 1) {
+                gameState.battlePassLevels[2].completed = true;
+            }
+            
+            // Уровень 4: Заполните полностью свою базу одинаковым брейнротом
+            if (!gameState.battlePassLevels[3].completed) {
+                const firstBrainrot = gameState.baseSlots[0];
+                if (firstBrainrot && gameState.baseSlots.every(slot => 
+                    slot && slot.name === firstBrainrot.name)) {
+                    gameState.battlePassLevels[3].completed = true;
+                }
+            }
+            
+            // Уровень 5: Достигните дохода 100₽/сек
+            if (!gameState.battlePassLevels[4].completed && gameState.income >= 100) {
+                gameState.battlePassLevels[4].completed = true;
+            }
+            
+            renderBattlePass();
+            updateUI();
+        }
+
+        // Показать уведомление
+        function showNotification(message, isError = false) {
+            notification.textContent = message;
+            notification.className = 'notification';
+            
+            if (isError) {
+                notification.classList.add('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Запуск игры
+        initGame();
+    </script>
+</body>
+  </html>
